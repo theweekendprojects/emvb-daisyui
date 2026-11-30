@@ -1,15 +1,16 @@
 # daisyUI component status
 
-One row per component in the catalog (68). Last verified 2026-11-18 with `bun scripts/daisy-verify-components.ts` (public and canvas) and `bun scripts/daisy-verify-components.ts --css` (classes). Re-run after any change to a component, then update the row.
+The kit has 70 elements. The table below is the older catalog list of 68, from before Columns and the last additions, and is kept for reference.
 
-**Now:** 68/68 components pass every automated check: canvas, public render, and option classes in the compiled stylesheet. The 20 containers also hold a nested child on the public page.
+**Now (2026-11-30, kit 0.2.1 on EmVB 1.5.1):**
 
-**Not yet verified, per component:**
+- All 70 elements were inserted from the Add panel into a fresh draft in the real editor on production, at the page root. The canvas held 70 distinct elements and no native ones. Each was viewed in the editor (light and dark) and in the draft's public preview.
+- Three bugs found that way were fixed in 0.2.0: text drawn twice (Tooltip, Collapse, the mockups), a Countdown unit hidden, an empty Radial progress. 0.2.1 fixed the soft Alert and the active Button.
+- Selectable modifiers were compared with daisyUI's official class lists: see `docs/variant-omissions.md`.
+- 25 modifier combinations were compared with daisyUI's own stylesheet in a browser and match.
+- `bun test ./src/ ./packages/` runs in CI on every push, and CI fails if the generated class list, `daisy.css` or `daisy.js` is stale.
 
-- Settings panel fields and how they write back (only the default props are rendered).
-- Interaction in the editor: add, select, move, nest.
-- Child rules beyond "a Button fits" (for example, Tabs should take tab panels).
-- The live site. Verification here runs on the local renderer, not on theweekendprojects.com.
+**Not covered:** a Modal or Toast drawn open in the editor (EmVB #56, planned for EmVB 1.6), how every settings field writes back, and keyboard use of each interactive element.
 
 **Audit 2026-11-15:** the full audit found 11 broken, 37 partial, 20 OK. Its findings are stale: containers, option classes, default images and the canvas gap are now fixed for these rows. Its column is kept for reference only.
 

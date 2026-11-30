@@ -1,4 +1,4 @@
-# Theming daisyUI extensions for EmVB 1.4
+# Theming the daisyUI extension for EmVB 1.5
 
 How the daisyUI extension stylesheets pick a theme, what the build does, and what the site must do.
 Read this before adding a new theme or a new daisyUI extension, so the same problem is not solved
@@ -69,3 +69,21 @@ light palette on a dark site. White inputs, unreadable labels.
 - The test page has no container, so components span the full width and the layout reads as broken.
 - Table, range, toggle and carousel have no 1.4 built-in. See the per-component table in the status
   notes.
+
+## Rule order, and how to check it (0.2.1)
+
+The stylesheet is compiled from daisyUI one class at a time. That keeps it small (about 433 KB), but
+two things follow:
+
+- **Order.** daisyUI lists its colour modifiers before its style modifiers (`alert-info` before
+  `alert-soft`, `btn-outline` before `btn-active`), so the style's text colour and background win. The
+  compiled file can list them the other way round. When a combination looks wrong, put the daisyUI
+  rule last in `styles/kit-extras.css`. The Alert and active Button rules there are the examples.
+- **Grouped selectors.** A rule that daisyUI writes for several selectors at once (for example
+  `.btn-active, .btn:is([aria-pressed=true])`) can come out with only part of its declarations.
+
+To check a change, compare computed styles of a set of class combinations against daisyUI's own
+`daisyui.css` and `themes.css` (same version) in a browser, with our classes prefixed `daisy-` inside an
+`emvb-ext emvb-ext--emvb-daisyui` wrapper. In 0.2.1, 25 Alert and Button combinations matched. Combinations
+the editor does not offer (two colours, two sizes or two styles on one element) differ and need no fix.
+

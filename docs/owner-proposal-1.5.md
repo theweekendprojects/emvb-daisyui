@@ -1,6 +1,10 @@
 # What daisyUI needs from EmVB 1.5 (proposal for the owner)
 
-Status: draft for review. Not posted. Written 2026-11-22 after testing daisyUI on EmVB 1.4 with the
+**Status: done.** This was the proposal. It was discussed on EmVB #43, built as six pull requests
+(#46, #48, #49, #52, #53, #54) and shipped in EmVB 1.5.0 on 2026-11-29. The kit now runs on that API:
+see the README. The text below is kept as the history of why each piece exists.
+
+Original status: draft for review. Written 2026-11-22 after testing daisyUI on EmVB 1.4 with the
 extension API only, on production, with no core change.
 
 ## Where we are
