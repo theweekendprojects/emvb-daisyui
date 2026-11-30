@@ -13,3 +13,16 @@
 .daisy-children-flush > * {
   margin-block: 0 !important;
 }
+/*
+ * The unit word after a fixed countdown ("42 seconds") sits inside `.daisy-countdown`, and daisyUI
+ * turns every child of a countdown into a digit column: it hid the word and drew "00" over it.
+ */
+.daisy-countdown > .daisy-ms-2 {
+  visibility: visible;
+  overflow: visible;
+  height: auto;
+}
+.daisy-countdown > .daisy-ms-2:before,
+.daisy-countdown > .daisy-ms-2:after {
+  content: none;
+}

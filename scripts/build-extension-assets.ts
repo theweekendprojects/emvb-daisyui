@@ -16,7 +16,15 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "src/extension");
 
 const extras = readFileSync(join(root, "styles/kit-extras.css"), "utf8");
-const css = buildDaisyCss({ name: "daisyui", classes: [...CLASSES_FOR_EXTENSION], extras });
+const built = buildDaisyCss({ name: "daisyui", classes: [...CLASSES_FOR_EXTENSION], extras });
+// `.daisy-radial-progress` declares `--daisy-value: 0`, and so does the rule EmVB writes for the
+// node's own value, at the same specificity: whichever comes later wins, and the kit's CSS comes
+// later, so every ring stayed empty. A `:where()` default has no specificity and loses to the node.
+const DEFAULT_VALUE = "--daisy-value: 0;";
+if (built.split(DEFAULT_VALUE).length !== 2) {
+  throw new Error("the stylesheet no longer declares --daisy-value: 0 in exactly one place; update this build");
+}
+const css = `${built.replace(DEFAULT_VALUE, "")}\n:where(.daisy-radial-progress) { --daisy-value: 0; }\n`;
 writeFileSync(join(out, "daisy.css"), css);
 
 // The runtime is already one self-contained script: no import, no export, no top-level await. The

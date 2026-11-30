@@ -197,6 +197,12 @@ describe("the extension's stylesheet", () => {
     expect(js).not.toContain("setProperty('--value'");
   });
 
+  test("the radial progress default value has no specificity, so a node's own value wins", () => {
+    const css = readFileSync(join(here, "daisy.css"), "utf8");
+    expect(css.split("--daisy-value: 0;").length - 1).toBe(1);
+    expect(css).toContain(":where(.daisy-radial-progress) { --daisy-value: 0; }");
+  });
+
   test("no class selector without the prefix, and no layer left to lose to EmVB's base CSS", () => {
     const css = readFileSync(join(here, "daisy.css"), "utf8");
     expect(css).not.toContain("@layer");
@@ -235,6 +241,18 @@ describe("behaviour carried over from the earlier kit", () => {
     });
     expect(out).toContain("First line");
     expect(out).toContain('href="https://example.com/more"');
+  });
+
+  test("a container with its own content field draws that text once", () => {
+    for (const [name, text] of [
+      ["daisy-tooltip", "Hover me"],
+      ["daisy-collapse", "Additional details appear here."],
+      ["daisy-browser-mockup", "Your page preview"],
+      ["daisy-phone-mockup", "Mobile preview"],
+    ] as const) {
+      const out = html(name, {});
+      expect(out.split(text).length - 1).toBe(1);
+    }
   });
 
   test("a compound root renders its items as tab labels and bodies", () => {

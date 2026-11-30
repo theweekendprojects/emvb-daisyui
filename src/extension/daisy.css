@@ -3308,7 +3308,7 @@
       background-color: transparent;
       vertical-align: middle;
       box-sizing: content-box;
-      --daisy-value: 0;
+      
       --daisy-size: 5rem;
       --daisy-thickness: calc(var(--daisy-size) / 10);
       --daisy-radialprogress: calc(var(--daisy-value) * 1%);
@@ -12380,3 +12380,18 @@
 .daisy-children-flush > * {
   margin-block: 0 !important;
 }
+/*
+ * The unit word after a fixed countdown ("42 seconds") sits inside `.daisy-countdown`, and daisyUI
+ * turns every child of a countdown into a digit column: it hid the word and drew "00" over it.
+ */
+.daisy-countdown > .daisy-ms-2 {
+  visibility: visible;
+  overflow: visible;
+  height: auto;
+}
+.daisy-countdown > .daisy-ms-2:before,
+.daisy-countdown > .daisy-ms-2:after {
+  content: none;
+}
+
+:where(.daisy-radial-progress) { --daisy-value: 0; }

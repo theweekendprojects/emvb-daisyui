@@ -174,7 +174,10 @@ export function elementFor(definition: DaisyComponentDefinition): ExtensionEleme
   const isRoot = Object.hasOwn(COMPOUND_CONFIG, id);
   // A compound root reads its text from its own textarea (items for menus, slides for carousels).
   const textKey = isRoot ? (definition.fields.find((f) => f.kind === "textarea")?.key ?? ITEMS_FIELD) : ITEMS_FIELD;
-  const extraKey = isRoot ? textKey : definition.container ? CONTENT_FIELD : undefined;
+  // A container that has its own `content` field (tooltip, collapse, the mockups) draws that text
+  // itself, so the generic content lines would draw it a second time.
+  const ownsContent = definition.fields.some((field) => field.key === CONTENT_FIELD);
+  const extraKey = isRoot ? textKey : definition.container && !ownsContent ? CONTENT_FIELD : undefined;
   const properties: Record<string, PropSchema> = {};
   for (const field of definition.fields) properties[field.key] = schemaFor(field);
   const fields: Field[] = definition.fields.map((field) => fieldFor(field, id));
@@ -240,7 +243,7 @@ export function elementFor(definition: DaisyComponentDefinition): ExtensionEleme
       } else {
         // Content lines come first, then the slot where the author's own elements go. The slot is
         // always there: an element's `render()` is not told whether it has children.
-        const lines = holdsChildren ? contentChildren(String(props[CONTENT_FIELD] ?? "")) : [];
+        const lines = holdsChildren && !ownsContent ? contentChildren(String(props[CONTENT_FIELD] ?? "")) : [];
         const children = holdsChildren ? [...lines, slot()] : lines;
         markup = daisyRenderer.render(nodeFor(id, values, [], nodeId), {}, children, { mode });
       }
