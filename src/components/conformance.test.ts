@@ -4,9 +4,7 @@ import { daisyRenderer } from "../renderer.ts";
 import packageJson from "../../package.json";
 
 describe("official daisyUI conformance boundary", () => {
-  test("pins the exact packages used by the manifest", () => {
-    expect(packageJson.peerDependencies.daisyui).toBe(DAISYUI_CONFORMANCE.daisyuiVersion);
-    expect(packageJson.peerDependencies.tailwindcss).toBe(DAISYUI_CONFORMANCE.tailwindcssVersion);
+  test("pins the exact build packages used by the manifest (the built CSS ships, so no peers)", () => {
     expect(packageJson.devDependencies.daisyui).toBe(DAISYUI_CONFORMANCE.daisyuiVersion);
     expect(packageJson.devDependencies.tailwindcss).toBe(DAISYUI_CONFORMANCE.tailwindcssVersion);
   });
