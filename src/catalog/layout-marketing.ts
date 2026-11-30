@@ -465,7 +465,7 @@ export const CODE_MOCKUP: DaisyComponentDefinition = {
   tag: "pre",
   rootClass: "mockup-code",
   fields: [
-    { key: "code", label: "Code", kind: "textarea", default: "npm install @perkyzz/emvb-daisyui" },
+    { key: "code", label: "Code", kind: "textarea", default: "npm install @theweekendprojects/emvb-daisyui" },
     { key: "prefix", label: "Prompt", kind: "text", default: "$" },
     {
       key: "tone",

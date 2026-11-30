@@ -2,7 +2,7 @@
  * The daisyUI extension for EmVB 1.5 (extensionApi 1).
  *
  * Register it in the site config:
- *   import { daisyUIExtension } from "@perkyzz/emvb-daisyui";
+ *   import { daisyUIExtension } from "@theweekendprojects/emvb-daisyui/extension";
  *   emvb({ extensions: [daisyUIExtension] })
  *
  * Its stylesheet and script are files of this package, loaded only on pages that draw one of its

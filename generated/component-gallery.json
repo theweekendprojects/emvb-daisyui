@@ -577,7 +577,7 @@
     "label": "Code Mockup",
     "category": "Marketing",
     "defaults": {
-      "code": "npm install @perkyzz/emvb-daisyui",
+      "code": "npm install @theweekendprojects/emvb-daisyui",
       "prefix": "$",
       "tone": "neutral"
     }
