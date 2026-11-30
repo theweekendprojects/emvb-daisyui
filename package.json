@@ -69,5 +69,13 @@
   "peerDependencies": {
     "daisyui": "5.7.50",
     "tailwindcss": "4.1.17"
+  },
+  "peerDependenciesMeta": {
+    "daisyui": {
+      "optional": true
+    },
+    "tailwindcss": {
+      "optional": true
+    }
   }
 }
