@@ -5,7 +5,7 @@
 [![license](https://img.shields.io/npm/l/@theweekendprojects/emvb-daisyui)](./LICENSE)
 
 **70 [daisyUI](https://daisyui.com) components for the [EmVB](https://github.com/PerkyZZ999/EmVB) visual
-page builder.** Drag a card, hero, navbar, countdown or pricing-ready table onto an EmDash page, tune
+page builder.** Drag a card, hero, navbar, countdown or table onto an EmDash page, tune
 it in the settings panel, and publish. It is one EmVB extension, built on the Extensions API that
 shipped in EmVB 1.5.
 
