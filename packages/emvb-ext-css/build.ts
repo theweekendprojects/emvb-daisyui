@@ -7,7 +7,7 @@
  * 2. Themes: light is the default. Dark is applied when the visitor's OS prefers dark and the page
  *    sets no data-theme (--prefersdark). An explicit data-theme on <html> always wins. This is the
  *    rule the site relies on: the layout sets data-theme only after the visitor picks a mode.
- * 3. Limits the output to the classes given, so each extension stays under the EmVB 256 KB cap.
+ * 3. Limits the output to the classes given, so the extension stays under EmVB's 512 KB cap.
  * 4. Flattens Tailwind's @layer blocks, because EmVB's base CSS is unlayered and beats @layer rules.
  * 5. Appends `extras`: hand-written rules for utilities daisyUI's prefix does not cover.
  *
@@ -15,7 +15,6 @@
  */
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { scopeGlobalSelectors } from "./scope.ts";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -153,8 +152,9 @@ export function buildDaisyCss({ name, classes, extras = "" }: BuildOptions): str
     const built = readFileSync(cssOut, "utf8");
     const named = prefixUtilitySelectors(unvariantSelectors(built, prefixed), raw);
     const unmangled = prefixProseClass(prefixGlobalVariables(named.replace(/(\d)\.daisy-(\d+)%/g, "$1.$2%")));
-    // Global base rules (preflight, `h1`, `button`, `*`) would restyle the whole page; scope them.
-    const flat = scopeGlobalSelectors(flattenLayers(unmangled));
+    // Bare selectors (preflight, `h1`, `button`, `*`) are left as built: EmVB 1.5 scopes the whole
+    // stylesheet to the extension's own elements, so they cannot restyle the page.
+    const flat = flattenLayers(unmangled);
     return extras ? `${flat}\n${extras.trim()}\n` : flat;
   } finally {
     rmSync(cssIn, { force: true });

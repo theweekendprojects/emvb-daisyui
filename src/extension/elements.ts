@@ -12,6 +12,7 @@ import { daisyRenderer } from "../renderer.ts";
 import { safeHref } from "../render/href.ts";
 import type { DaisyComponentDefinition, DaisyFieldDefinition, DaisyVNode } from "../types.ts";
 import { contentChildren, idFor, nodeFor, parseCells, parseItems, type Item } from "./content.ts";
+import { SLOT_TAG } from "./to-output.ts";
 
 /** Minimal structural types, so this file needs no runtime import from EmVB core. */
 export type Json = string | number | boolean;
@@ -35,20 +36,11 @@ export type ExtensionElement = {
   group: "layout" | "content" | "form" | "dynamic";
   schema: { type: "object"; properties: Record<string, PropSchema> };
   fields: Field[];
-  /** Holds child nodes in the editor (core 1.x `container`). */
+  /** Holds the author's own elements: its markup has a slot where they go. */
   container?: boolean;
-  /** Child element names this container takes (core 1.x `accepts`). */
-  accepts?: readonly string[];
-  /** A list part: rendered unwrapped inside its parent (core 1.x `part`). */
-  part?: boolean;
-  render: (
-    props: Record<string, unknown>,
-    ctx?: { mode: RenderMode; childCount?: number },
-  ) => { markup: VNode };
+  render: (props: Record<string, unknown>, ctx?: { mode: RenderMode }) => { markup: VNode };
 };
 
-/** Core's marker for where child nodes go. Core replaces it before the output is checked. */
-export const SLOT_TAG = "emvb-slot";
 const slot = (): DaisyVNode => ({ tag: SLOT_TAG, attrs: {}, children: [] });
 
 export const ELEMENT_PREFIX = "daisy-";
@@ -176,100 +168,6 @@ function schemaFor(field: DaisyFieldDefinition): PropSchema {
 
 const THEME_LABELS: Record<string, string> = { "": "Inherit page theme" };
 
-/**
- * Compound roots that take list parts as child elements. Each part is one item, and the root takes
- * no other child. The root's items text stays as the fallback for a root with no part elements.
- */
-const PART_FOR_ROOT: Record<
-  string,
-  { part: string; label: string; fields: Array<{ key: string; label: string; kind: Field["kind"]; def: string }> }
-> = {
-  menu: {
-    part: "menu-item",
-    label: "Menu item",
-    fields: [
-      { key: "label", label: "Label", kind: "text", def: "Item" },
-      { key: "href", label: "Link", kind: "href", def: "#" },
-    ],
-  },
-  carousel: {
-    part: "carousel-item",
-    label: "Slide",
-    fields: [
-      { key: "label", label: "Label", kind: "text", def: "Slide" },
-      {
-        key: "image",
-        // Core drops a field whose label is longer than 80 characters, so the steps stay short.
-        label: "Image URL: in Media, open the image and click Copy URL",
-        kind: "href",
-        def: "",
-      },
-      {
-        key: "alt",
-        label: "Image description (alt text, read by screen readers)",
-        kind: "text",
-        def: "",
-      },
-      { key: "content", label: "Content (one block per line)", kind: "textarea", def: "" },
-    ],
-  },
-};
-
-const partName = (root: string) => `${ELEMENT_PREFIX}${PART_FOR_ROOT[root]!.part}`;
-
-/** The element for one list part (a menu item or a carousel slide). */
-export function partElementFor(root: string): ExtensionElement {
-  const spec = PART_FOR_ROOT[root]!;
-  const properties: Record<string, PropSchema> = {};
-  for (const field of spec.fields) {
-    properties[field.key] = { type: "string", maxLength: MAX_TEXT_FIELD, default: field.def };
-  }
-  return {
-    name: partName(root),
-    label: spec.label,
-    group: "content",
-    part: true,
-    schema: { type: "object", properties },
-    fields: spec.fields.map((field) => ({ key: field.key, kind: field.kind, label: field.label })),
-    render: (props, ctx = DEFAULT_MODE) => {
-      const values: Record<string, string> = {};
-      // The image is drawn as the item's first child, so it stays out of the node's own props.
-      const NOT_NODE_PROPS = new Set(["content", "image", "alt"]);
-      for (const field of spec.fields) {
-        if (!NOT_NODE_PROPS.has(field.key)) values[field.key] = String(props[field.key] ?? field.def);
-      }
-      // An unsafe or empty URL drops the picture, so no javascript: value reaches src.
-      const imageUrl = safeHref(props.image) === "#" ? "" : String(props.image).trim();
-      const figure: DaisyVNode[] = imageUrl
-        ? [
-            {
-              tag: "figure",
-              attrs: {},
-              children: [
-                {
-                  tag: "img",
-                  attrs: { src: imageUrl, alt: String(props.alt ?? ""), class: "w-full" },
-                  children: [],
-                },
-              ],
-            },
-          ]
-        : [];
-      // Content lines are the item's body. Nothing links to a part's id, so none is written: two
-      // parts with the same label would otherwise share one.
-      const body = [
-        ...figure,
-        ...(spec.fields.some((f) => f.kind === "textarea")
-          ? contentChildren(String(props.content ?? ""))
-          : []),
-      ];
-      const markup = toVNode(daisyRenderer.render(nodeFor(spec.part, values), {}, body, { mode: ctx.mode }));
-      delete markup.attrs.id;
-      return { markup };
-    },
-  };
-}
-
 /** The extension element for one daisyUI definition. */
 export function elementFor(definition: DaisyComponentDefinition): ExtensionElement {
   const id = definition.id;
@@ -286,7 +184,7 @@ export function elementFor(definition: DaisyComponentDefinition): ExtensionEleme
     const own = definition.fields.find((field) => field.key === extraKey);
     const ownLabel = fields.find((field) => field.key === extraKey)?.label;
     const label = isRoot
-      ? `${ownLabel ?? "Items (Label|text per line)"}${PART_FOR_ROOT[id] ? " (used when there are no item elements)" : ""}`
+      ? (ownLabel ?? "Items (Label|text per line)")
       : "Content (one block per line)";
     properties[extraKey] = {
       type: "string",
@@ -306,9 +204,8 @@ export function elementFor(definition: DaisyComponentDefinition): ExtensionEleme
     options: THEMES.map((value) => ({ value, label: THEME_LABELS[value] ?? titleCase(value) })),
   });
   const daisyKeys = new Set(definition.fields.map((field) => field.key));
-  // Compound roots take their parts as items text, so only the other containers take child nodes.
-  const partSpec = isRoot ? PART_FOR_ROOT[id] : undefined;
-  const holdsChildren = (definition.container === true && !isRoot) || partSpec !== undefined;
+  // Compound roots take their items as text, so only the other containers take the author's elements.
+  const holdsChildren = definition.container === true && !isRoot;
 
   return {
     name: `${ELEMENT_PREFIX}${id}`,
@@ -317,7 +214,6 @@ export function elementFor(definition: DaisyComponentDefinition): ExtensionEleme
     schema: { type: "object", properties },
     fields,
     ...(holdsChildren ? { container: true } : {}),
-    ...(partSpec ? { accepts: [partName(id)] } : {}),
     render: (props, ctx = DEFAULT_MODE) => {
       const mode = ctx.mode;
       const values: Record<string, string | number | boolean> = {};
@@ -330,9 +226,7 @@ export function elementFor(definition: DaisyComponentDefinition): ExtensionEleme
       const nodeId = idFor(props);
       let markup: DaisyVNode;
       if (isRoot) {
-        // Part elements, when there are any, replace the items text. The slot is where they go.
-        const withParts = partSpec !== undefined && (ctx.childCount ?? 0) > 0;
-        const items = withParts ? { nodes: [], vnodes: [] } : itemsFor(id, String(props[textKey] ?? ""), mode);
+        const items = itemsFor(id, String(props[textKey] ?? ""), mode);
         // The renderer turns a root's items text into rows when it has no children, so clear it here.
         // The text is read by itemsFor and passed as children, so the catalog build must not also
         // read it: that would draw every row twice (a carousel's slides, a menu's rows).
@@ -342,25 +236,12 @@ export function elementFor(definition: DaisyComponentDefinition): ExtensionEleme
         const { [textKey]: _text, ...rowValues } = values;
         const rowsFromChildren = id === "carousel" || id === "accordion";
         const node = nodeFor(id, rowsFromChildren ? rowValues : values, items.nodes, nodeId);
-        const rendered = daisyRenderer.render(node, {}, items.vnodes, { mode });
-        // The renderer does not place child nodes, so the slot becomes the root's children: the item
-        // elements then sit directly inside the list, where the rows would be.
-        markup = withParts ? { ...rendered, children: [slot()] } : rendered;
-        // An empty list shows a hint on the canvas only, so an editor knows where to add items.
-        const empty = partSpec !== undefined && !withParts && String(props[textKey] ?? "").trim() === "";
-        if (mode === "editor" && empty) markup = { ...markup, children: [emptyHint(id)] };
-        // The editor shows every slide stacked, so an editor can see them all. The public page
-        // keeps the horizontal carousel.
-        if (mode === "editor" && id === "carousel") {
-          markup = { ...markup, attrs: { ...markup.attrs, class: `${markup.attrs.class ?? ""} carousel-vertical`.trim() } };
-        }
+        markup = daisyRenderer.render(node, {}, items.vnodes, { mode });
       } else {
-        // Content lines come first, then the slot where core places the child nodes. With no
-        // content and no child nodes the slot is left out, so an empty container keeps its placeholder.
+        // Content lines come first, then the slot where the author's own elements go. The slot is
+        // always there: an element's `render()` is not told whether it has children.
         const lines = holdsChildren ? contentChildren(String(props[CONTENT_FIELD] ?? "")) : [];
-        const hasChildNodes = (ctx.childCount ?? 0) > 0;
-        const children =
-          holdsChildren && (lines.length > 0 || hasChildNodes) ? [...lines, slot()] : lines;
+        const children = holdsChildren ? [...lines, slot()] : lines;
         markup = daisyRenderer.render(nodeFor(id, values, [], nodeId), {}, children, { mode });
       }
       const root = toVNode(markup);
@@ -372,20 +253,7 @@ export function elementFor(definition: DaisyComponentDefinition): ExtensionEleme
     },
   };
 }
-
-/** The hint an empty menu or carousel shows in the editor: one muted row that says where to add items. */
-function emptyHint(root: string): DaisyVNode {
-  const text =
-    root === "menu"
-      ? "No items yet. Select this menu, then add a Menu item from the Add tab."
-      : "No slides yet. Select this carousel, then add a Slide from the Add tab.";
-  const hint: DaisyVNode = { tag: "span", attrs: { class: "opacity-60 text-sm" }, children: [text] };
-  return root === "menu"
-    ? { tag: "li", attrs: {}, children: [hint] }
-    : { tag: "div", attrs: { class: "carousel-item w-full" }, children: [hint] };
-}
-
 /** Elements for a list of definitions, in catalog order. */
 export function daisyElements(definitions: readonly DaisyComponentDefinition[]): ExtensionElement[] {
-  return [...definitions.map(elementFor), ...Object.keys(PART_FOR_ROOT).map(partElementFor)];
+  return definitions.map(elementFor);
 }

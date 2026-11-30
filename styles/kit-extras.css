@@ -1,0 +1,15 @@
+/*
+ * Rules the kit needs that daisyUI and Tailwind do not name as classes. EmVB refuses `[` and `]`
+ * in a class name, so these replace the arbitrary-value utilities the catalog used:
+ *   md:grid-cols-[16rem_1fr]  ->  daisy-sidebar-columns
+ *   [&>*]:my-0!               ->  daisy-children-flush
+ * (`min-h-[32rem]` is `daisy-min-h-128`, a plain Tailwind utility, so it needs no rule here.)
+ */
+@media (min-width: 48rem) {
+  .daisy-sidebar-columns {
+    grid-template-columns: 16rem 1fr;
+  }
+}
+.daisy-children-flush > * {
+  margin-block: 0 !important;
+}

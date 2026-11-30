@@ -5,7 +5,8 @@
 import { DAISY_COMPONENT_CATALOG } from "../catalog/index.ts";
 import { COLUMNS } from "../catalog/layout-marketing.ts";
 import { CONTENT_CLASSES } from "./content.ts";
-import { daisyElements, type ExtensionElement, type VNode } from "./elements.ts";
+import { daisyElements, type ExtensionElement } from "./elements.ts";
+import { splitClasses, toOutput, type OutputNode } from "./to-output.ts";
 
 /**
  * Props for one sample. The container `content` and compound `items` fields get sample text only
@@ -27,19 +28,24 @@ function defaultsOf(element: ExtensionElement): Record<string, unknown> {
   return out;
 }
 
-function tokens(node: VNode | string, into: Set<string>): void {
-  if (typeof node === "string") return;
-  for (const token of (node.attrs.class ?? "").split(/\s+/)) if (token) into.add(token);
-  for (const child of node.children) tokens(child, into);
+function tokens(node: OutputNode, into: Set<string>): void {
+  if (node.type !== "markup") return;
+  for (const name of node.extClasses ?? []) into.add(name);
+  for (const child of node.children ?? []) tokens(child, into);
 }
 
 const SAMPLE_CONTENT = "Plain line\n[Sample link](https://example.com)";
 const SAMPLE_ITEMS = "One|Body text\nTwo|[Link](https://example.com)\nCell|Cell";
 
-/** Sorted, unique class tokens, from defaults and from every option of every select. */
+/**
+ * Sorted, unique class names as the extension writes them (with the prefix), from defaults and from
+ * every option of every select. Variables (`[--value:70]`) are not classes and are not listed.
+ */
 export function collectClasses(): string[] {
   const elements = daisyElements([...DAISY_COMPONENT_CATALOG, COLUMNS]);
-  const found = new Set<string>(CONTENT_CLASSES);
+  const found = new Set<string>(
+    CONTENT_CLASSES.flatMap((name) => splitClasses(name).classes),
+  );
   const definitions = [...DAISY_COMPONENT_CATALOG, COLUMNS];
   elements.forEach((element, index) => {
     const definition = definitions[index];
@@ -61,7 +67,7 @@ export function collectClasses(): string[] {
         samples.push(withSamples(base, { [field.key]: true }));
       }
     }
-    for (const props of samples) tokens(element.render(props).markup, found);
+    for (const props of samples) tokens(toOutput(element.render(props).markup), found);
   });
   return [...found].sort();
 }

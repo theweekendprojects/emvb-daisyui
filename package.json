@@ -8,7 +8,8 @@
     "generated",
     "README.md",
     "licenses",
-    "src"
+    "src",
+    "!src/**/*.test.ts"
   ],
   "type": "module",
   "exports": {
@@ -44,11 +45,7 @@
       "import": "./dist/conformance/index.js"
     },
     "./runtime": "./src/runtime/index.ts",
-    "./extension": {
-      "bun": "./src/extension/index.ts",
-      "types": "./dist/extension/index.d.ts",
-      "import": "./dist/extension/index.js"
-    }
+    "./extension": "./src/extension/index.ts"
   },
   "scripts": {
     "generate": "bun src/generator/cli.ts",
@@ -59,9 +56,11 @@
     "prepack": "bun run build",
     "conformance:report": "bun src/conformance/report-cli.ts",
     "conformance:official": "bun src/conformance/compile.ts",
-    "gen:classes": "bun scripts/gen-extension-classes.ts"
+    "gen:classes": "bun scripts/gen-extension-classes.ts",
+    "build:extension": "bun scripts/build-extension-assets.ts"
   },
   "devDependencies": {
+    "@perkyzz/emvb": "1.5.1",
     "daisyui": "5.7.50",
     "happy-dom": "21.0.4",
     "tailwindcss": "4.1.17",
