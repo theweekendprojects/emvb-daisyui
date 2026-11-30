@@ -12393,5 +12393,49 @@
 .daisy-countdown > .daisy-ms-2:after {
   content: none;
 }
+/*
+ * Order matters in daisyUI: a style modifier (soft, outline, dash) and `btn-active` come after the
+ * colour modifiers, so their text colour and background win. The built stylesheet lists them the
+ * other way round, so a soft Alert had its colour's dark `-content` text on a dark theme, and an
+ * active outline Button lost its active background. These rules say it again, last, as daisyUI
+ * writes them.
+ */
+.daisy-alert-soft {
+  color: var(--daisy-alert-color, var(--daisy-color-base-content));
+  background: color-mix(
+    in oklab,
+    var(--daisy-alert-color, var(--daisy-color-base-content)) 8%,
+    var(--daisy-color-base-100)
+  );
+  --daisy-alert-border-color: color-mix(
+    in oklab,
+    var(--daisy-alert-color, var(--daisy-color-base-content)) 10%,
+    var(--daisy-color-base-100)
+  );
+  box-shadow: none;
+  background-image: none;
+}
+.daisy-alert-outline,
+.daisy-alert-dash {
+  color: var(--daisy-alert-color);
+}
+.daisy-btn-active:not(.daisy-btn-link),
+.daisy-btn:is(
+    [aria-pressed="true"],
+    [aria-checked="true"],
+    [aria-current]:not([aria-current="false"], [aria-current=""])
+  ):not(.daisy-btn-link) {
+  --daisy-btn-bg: color-mix(in oklab, var(--daisy-btn-color, var(--daisy-color-base-200)), #000 5%);
+  color: var(--daisy-btn-fg, var(--daisy-color-base-content));
+  --daisy-btn-border: color-mix(
+    in oklab,
+    var(--daisy-btn-color, var(--daisy-color-base-200)),
+    #000 7%
+  );
+  --daisy-btn-border-style: solid;
+  --daisy-btn-inset: 0 0 0 0 oklch(0% 0 0/0);
+  --daisy-btn-shadow: 0 0 0 0 oklch(0% 0 0/0);
+  isolation: isolate;
+}
 
 :where(.daisy-radial-progress) { --daisy-value: 0; }

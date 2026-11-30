@@ -175,7 +175,12 @@ describe("rendering through EmVB", () => {
   });
 
   test("the author's elements go in a container's slot, with their own ids", () => {
-    const heading = { id: "head0001", type: "heading", htmlId: "pricing", props: { text: "Plan", level: 2 } };
+    const heading = {
+      id: "head0001",
+      type: "heading",
+      htmlId: "pricing",
+      props: { text: "Plan", level: 2 },
+    };
     const page = render(pageWith(`ext:${EXTENSION_ID}/daisy-card`, {}, [heading]));
     expect(page.html).toContain("Plan");
     expect(page.html).toContain('id="pricing"');
@@ -201,6 +206,20 @@ describe("the extension's stylesheet", () => {
     const css = readFileSync(join(here, "daisy.css"), "utf8");
     expect(css.split("--daisy-value: 0;").length - 1).toBe(1);
     expect(css).toContain(":where(.daisy-radial-progress) { --daisy-value: 0; }");
+  });
+
+  test("a style modifier and btn-active come after the colour modifiers, as in daisyUI", () => {
+    const css = readFileSync(join(here, "daisy.css"), "utf8");
+    // The last rule of each, so the text colour of `alert-soft` beats `alert-info`'s `-content`.
+    expect(css.lastIndexOf(".daisy-alert-soft {")).toBeGreaterThan(
+      css.lastIndexOf(".daisy-alert-info {"),
+    );
+    expect(css.lastIndexOf(".daisy-alert-outline,")).toBeGreaterThan(
+      css.lastIndexOf(".daisy-alert-error {"),
+    );
+    expect(css.lastIndexOf(".daisy-btn-active:not(.daisy-btn-link)")).toBeGreaterThan(
+      css.lastIndexOf(".daisy-btn-outline"),
+    );
   });
 
   test("no class selector without the prefix, and no layer left to lose to EmVB's base CSS", () => {
