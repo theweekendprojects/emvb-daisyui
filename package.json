@@ -53,7 +53,7 @@
     "test": "bun test ./src/",
     "conformance:css": "bun src/conformance/cli.ts",
     "build": "bun scripts/build.ts",
-    "prepack": "bun run build",
+    "prepublishOnly": "bun run build",
     "conformance:report": "bun src/conformance/report-cli.ts",
     "conformance:official": "bun src/conformance/compile.ts",
     "gen:classes": "bun scripts/gen-extension-classes.ts",
