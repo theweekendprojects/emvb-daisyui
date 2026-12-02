@@ -36,9 +36,7 @@ Tailwind utilities used for layout (`w-*`, `min-h-*`, `text-*` alignment, `grid-
 `sticky`, `z-50`). Mostly sizing presets for the editor. They are allowed on purpose and are not
 daisyUI modifiers.
 
-## Not verified
+## Notes
 
-The EmVB serializer in `vendor/EmVB` is an older copy than the port. It refuses `dialog`,
-`table`, `kbd`, `pre`, and the `rows`, `selected`, `accept` and `inputmode` attributes, so
-`modal`, `table`, `kbd`, `code-mockup`, `textarea`, `select`, `file-input` and `otp` fail the
-allowlist test here. The port allows them.
+The kit is checked against `@perkyzz/emvb` 1.5.1 from npm, the same package a site installs. The
+EmVB copy that used to be a submodule in `vendor/` has been removed from this repository.
