@@ -1,0 +1,29 @@
+# Publishes to npm with trusted publishing (OIDC): no npm token is stored anywhere.
+# Trigger: push a tag that matches package.json, e.g. `npm version patch && git push --follow-tags`.
+# npm side: package Settings -> Trusted publishing -> GitHub Actions, workflow `publish.yml`, allow `npm publish`.
+# The package ships src/ (no build step); bun runs the tests, npm does the publish.
+name: Publish
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.3
+      # Node 24 bundles npm 11 (trusted publishing needs npm >= 11.5.1).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Tag must match package.json version
+        run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+      - run: bun install
+      - run: bun test ./src/
+      - run: npm publish
