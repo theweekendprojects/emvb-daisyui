@@ -28,9 +28,9 @@
   },
   "devDependencies": {
     "@perkyzz/emvb": "1.7.2",
-    "daisyui": "5.7.50",
+    "daisyui": "5.8.3",
     "happy-dom": "21.0.4",
-    "tailwindcss": "4.1.17",
+    "tailwindcss": "4.3.5",
     "zod": "4.6.7"
   },
   "peerDependencies": {
