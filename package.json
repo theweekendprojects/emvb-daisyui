@@ -27,7 +27,7 @@
     "build:extension": "bun scripts/build-extension-assets.ts"
   },
   "devDependencies": {
-    "@perkyzz/emvb": "1.5.1",
+    "@perkyzz/emvb": "1.7.2",
     "daisyui": "5.7.50",
     "happy-dom": "21.0.4",
     "tailwindcss": "4.1.17",
