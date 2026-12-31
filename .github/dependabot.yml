@@ -1,0 +1,24 @@
+# Dependabot keeps dependencies and GitHub Actions current (weekly, grouped).
+# daisyui and tailwindcss are pinned exactly: the generated class list and stylesheet (CI checks they are current)
+# depend on their versions, so a bump PR fails CI until `bun run gen:classes` + `bun run build:extension` are rerun.
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    groups:
+      daisyui-tailwind:
+        patterns:
+          - daisyui
+          - tailwindcss
+      emvb:
+        patterns:
+          - "@perkyzz/emvb"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
